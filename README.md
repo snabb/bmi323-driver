@@ -238,7 +238,7 @@ This screenshot shows the [`embassy-stm32g030f6-examples/src/bin/motion.rs`](./e
 example running on an STM32G030F6 and printing detected accelerometer samples
 after BMI323 motion interrupts fire.
 
-![STM32 BMI323 motion detection example run](./assets/motion-detection-example-stm32g030f6.png)
+![STM32 BMI323 motion detection example run](https://raw.githubusercontent.com/snabb/bmi323-driver/main/assets/motion-detection-example-stm32g030f6.png)
 
 ## License
 

@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - main
-      - master
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -13,40 +16,43 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
+          toolchain: stable
           targets: thumbv6m-none-eabi
 
       - name: Format check
         run: cargo fmt --check
 
       - name: Clippy (async)
-        run: cargo clippy --all-targets --features async,defmt -- -D warnings
+        run: cargo clippy --locked --all-targets --features async,defmt -- -D warnings
 
       - name: Clippy (blocking)
-        run: cargo clippy --all-targets --features blocking,defmt -- -D warnings
+        run: cargo clippy --locked --all-targets --features blocking,defmt -- -D warnings
 
       - name: Tests (async)
-        run: cargo test --features async
+        run: cargo test --locked --features async
 
       - name: Tests (blocking)
-        run: cargo test --features blocking
+        run: cargo test --locked --features blocking
 
       - name: Examples check (async)
-        run: cargo check --examples --features async
+        run: cargo check --locked --examples --features async
 
       - name: Examples check (blocking)
-        run: cargo check --examples --features blocking
+        run: cargo check --locked --examples --features blocking
 
       - name: Package verification
-        run: cargo package
+        run: cargo package --locked
 
       - name: STM32 example binaries
         working-directory: embassy-stm32g030f6-examples
-        run: cargo check --bins --target thumbv6m-none-eabi
+        run: cargo check --locked --bins --target thumbv6m-none-eabi
 
       - name: STM32 format check
         working-directory: embassy-stm32g030f6-examples
@@ -54,50 +60,59 @@ jobs:
 
       - name: STM32 clippy
         working-directory: embassy-stm32g030f6-examples
-        run: cargo clippy --bins --target thumbv6m-none-eabi -- -D warnings
+        run: cargo clippy --locked --bins --target thumbv6m-none-eabi -- -D warnings
 
   msrv:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.85
-        uses: dtolnay/rust-toolchain@1.85
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: "1.85"
 
       - name: MSRV check (async)
-        run: cargo check --features async
+        run: cargo check --locked --features async,defmt
 
       - name: MSRV check (blocking)
-        run: cargo check --features blocking
+        run: cargo check --locked --features blocking,defmt
 
   coverage:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
+          toolchain: stable
           components: llvm-tools-preview
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@cargo-llvm-cov
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: cargo-llvm-cov
 
       - name: Coverage (async)
-        run: cargo llvm-cov --no-report --features async
+        run: cargo llvm-cov --locked --no-report --features async
 
       - name: Coverage (blocking)
-        run: cargo llvm-cov --no-report --features blocking
+        run: cargo llvm-cov --locked --no-report --features blocking
 
       - name: Generate coverage report
         run: cargo llvm-cov report --lcov --output-path lcov.info
 
       - name: Upload to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
